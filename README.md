@@ -54,7 +54,7 @@ A comprehensive RESTful API for managing e-commerce operations including product
 ### 1. Clone the Repository
 
 ```bash
-git clone https://github.com/alkafi723/ecommerce-api.git
+git clone https://github.com/Abdullahalkafi/ecommerce-api.git
 cd ecommerce-api
 ```
 
