@@ -1,0 +1,24 @@
+<?php
+
+namespace App\Jobs;
+
+use App\Services\InventoryService;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
+
+class CheckLowStockAlerts implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    public function handle(InventoryService $inventoryService): void
+    {
+        $count = $inventoryService->checkLowStockAlerts();
+        
+        \Log::info("Low stock check completed", [
+            'low_stock_items_count' => $count,
+        ]);
+    }
+}

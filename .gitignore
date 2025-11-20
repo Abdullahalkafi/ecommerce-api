@@ -1,0 +1,201 @@
+/node_modules
+/public/hot
+/public/storage
+/storage/*.key
+/vendor
+.env
+.env.backup
+.phpunit.result.cache
+docker-compose.override.yml
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+/.idea
+/.vscode
+*.log
+.DS_Store
+storage/logs/*
+storage/framework/cache/*
+storage/framework/sessions/*
+storage/framework/views/*
+
+# Ignore PDF invoices (store elsewhere in production)
+storage/app/invoices/*.pdf
+
+// CONTRIBUTING.md
+
+# Contributing Guidelines
+
+## Code Style
+
+This project follows PSR-12 coding standards. Before submitting a PR:
+
+```bash
+# Format code with Laravel Pint
+./vendor/bin/pint
+```
+
+## Testing
+
+All new features must include tests:
+
+```bash
+# Run all tests
+php artisan test
+
+# Run with coverage
+php artisan test --coverage --min=80
+```
+
+## Pull Request Process
+
+1. Create a feature branch: `git checkout -b feature/your-feature`
+2. Write tests for your changes
+3. Ensure all tests pass
+4. Run code formatter
+5. Update documentation if needed
+6. Submit PR with clear description
+
+## Commit Messages
+
+Use conventional commits format:
+
+- `feat:` New feature
+- `fix:` Bug fix
+- `docs:` Documentation changes
+- `test:` Adding tests
+- `refactor:` Code refactoring
+- `perf:` Performance improvements
+
+Example: `feat: add product bulk import endpoint`
+
+// DEPLOYMENT.md
+
+# Deployment Guide
+
+## Production Checklist
+
+### 1. Environment Configuration
+
+```bash
+APP_ENV=production
+APP_DEBUG=false
+APP_URL=https://your-domain.com
+
+# Generate new app key
+php artisan key:generate
+
+# Generate new JWT secret
+JWT_SECRET=$(openssl rand -base64 64)
+```
+
+### 2. Database Optimization
+
+```bash
+# Run migrations
+php artisan migrate --force
+
+# Seed initial data
+php artisan db:seed --class=ProductionSeeder
+
+# Optimize
+php artisan config:cache
+php artisan route:cache
+php artisan view:cache
+```
+
+### 3. Queue Configuration
+
+Use Redis or RabbitMQ for production queues:
+
+```env
+QUEUE_CONNECTION=redis
+REDIS_HOST=your-redis-host
+```
+
+Run queue workers with Supervisor:
+
+```ini
+[program:laravel-worker]
+process_name=%(program_name)s_%(process_num)02d
+command=php /path/to/artisan queue:work --sleep=3 --tries=3
+autostart=true
+autorestart=true
+user=www-data
+numprocs=4
+redirect_stderr=true
+stdout_logfile=/path/to/logs/worker.log
+```
+
+### 4. Web Server Configuration
+
+#### Nginx
+
+```nginx
+server {
+    listen 80;
+    server_name your-domain.com;
+    root /var/www/html/public;
+
+    add_header X-Frame-Options "SAMEORIGIN";
+    add_header X-Content-Type-Options "nosniff";
+
+    index index.php;
+
+    charset utf-8;
+
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+    location = /robots.txt  { access_log off; log_not_found off; }
+
+    error_page 404 /index.php;
+
+    location ~ \.php$ {
+        fastcgi_pass unix:/var/run/php/php8.2-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+    }
+
+    location ~ /\.(?!well-known).* {
+        deny all;
+    }
+}
+```
+
+### 5. Security
+
+- Enable SSL/TLS (Let's Encrypt)
+- Configure firewall rules
+- Set up rate limiting
+- Enable CORS properly
+- Regular security updates
+
+### 6. Monitoring
+
+- Set up error tracking (Sentry, Bugsnag)
+- Configure application monitoring
+- Set up log aggregation
+- Database query monitoring
+
+### 7. Backup Strategy
+
+```bash
+# Database backups (daily)
+mysqldump -u user -p database > backup-$(date +%Y%m%d).sql
+
+# File backups
+tar -czf storage-backup-$(date +%Y%m%d).tar.gz storage/
+```
+
+## Docker Deployment
+
+See `docker-compose.yml` for containerized deployment.
+
+```bash
+docker-compose up -d
+docker-compose exec app php artisan migrate
+```
